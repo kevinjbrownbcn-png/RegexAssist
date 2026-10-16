@@ -19,3 +19,27 @@ theme_prefs.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Claude Code per-machine settings
+.claude/settings.local.json
+
+# Frozen build launcher (tools/build_gui.py stays tracked)
+tools/Build*.exe
+
+# Secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+.streamlit/secrets.toml
+
+# Test, lint and coverage caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
