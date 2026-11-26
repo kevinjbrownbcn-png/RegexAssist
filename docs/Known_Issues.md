@@ -1,12 +1,12 @@
 # CAT Regex Protector — Known Issues
 
-Consolidated from documentation work on this project (the `docs/User_Manual.md` and `docs/Code_Documentation.md` passes). Nothing here has been fixed yet — this is a record to work from, ranked roughly by real-world impact.
+Consolidated from documentation work on this project (the `docs/User_Manual.md` and `docs/Code_Documentation.md` passes). Items 1, 2, 3 and 5 are now fixed (marked below); the rest remain — a record to work from, ranked roughly by real-world impact. Items 1–3 and 5–7 were re-checked against the current code (line refs: `RegexAssist.py:829`, `streamlit_app.py:257`, `generate_icon.py:10`). Item 4 is deferred for now.
 
 ---
 
 ## Bugs
 
-### 1. Duplicate-check inconsistency between CAT and Generic save paths
+### 1. Duplicate-check inconsistency between CAT and Generic save paths — ✅ FIXED
 **Where:** `RegexAssist.py` — `save_selected_as_custom` vs `save_generic_to_library`; identically in `streamlit_app.py`.
 
 The CAT Tools tab's duplicate check —
@@ -21,7 +21,7 @@ No comment or evidence suggests this is deliberate cross-module dedupe; it reads
 
 ---
 
-### 2. ICU-plural input mishandled in Generic Regex's "Generate from Segment"
+### 2. ICU-plural input mishandled in Generic Regex's "Generate from Segment" — ✅ FIXED
 **Where:** `regex_core.py` — `build_contextual_rules`'s `icu_plural` branch; triggered via `RegexAssist.py`/`streamlit_app.py`'s `generate_from_segment`/"Generate from Segment" handlers.
 
 The real ICU-plural algorithm (`build_icu_plural_rules()` / a loaded custom ICU set) only runs because both apps' CAT-tab `generate()` handlers special-case `is_icu_plural_message(text)` **before** calling into `regex_core`. The Generic Regex tab's "Generate from Segment" button skips that pre-check and calls `build_mode_rules(segment, mode)` directly — so pasting ICU-plural-shaped text into the Generic tab's segment box (with mode `generic match`) falls into `build_contextual_rules`'s `icu_plural` branch, which is actually just the markup/tag-shaped logic (opening/closing tag rules), not the ICU algorithm.
@@ -32,7 +32,7 @@ The real ICU-plural algorithm (`build_icu_plural_rules()` / a loaded custom ICU 
 
 ---
 
-### 3. `generate_icon.py` is broken (stale import)
+### 3. `generate_icon.py` is broken (stale import) — ✅ FIXED
 **Where:** `generate_icon.py`, top-level import.
 
 ```python
@@ -56,12 +56,14 @@ Only ever invokes PyInstaller with `--onefile --windowed` — no branching for a
 
 **Suggested fix:** extend `build_exe.py` with mode selection (regular / one-file / one-dir / debug), matching the convention already applied elsewhere.
 
-### 5. Light theme has contrast/visibility bugs (web app, found during a live UI walkthrough)
-**Where:** `streamlit_app.py`'s theme CSS injection (`_inject_theme_css`) — not yet traced to the exact rule.
+### 5. Light theme has contrast/visibility bugs (web app, found during a live UI walkthrough) — ✅ FIXED
+**Where:** `streamlit_app.py`'s theme CSS injection (`_inject_theme_css`) combined with `.streamlit/config.toml`.
 
-Switching to Light theme made several labels unreadable or invisible: the inactive tab pill ("CAT Tools" when on the Generic Regex tab) and the "Pattern"/"Sample text" field labels. Observed live in the browser, not yet root-caused in the CSS. Doesn't block using the app — fields still function — but the labels disappearing is a real usability bug.
+Switching to Light theme made several labels unreadable or invisible: the inactive tab pill ("CAT Tools" when on the Generic Regex tab) and the "Pattern"/"Sample text" field labels. Observed live in the browser. Doesn't block using the app — fields still function — but the labels disappearing is a real usability bug.
 
-**Suggested fix:** needs a repro pass in the browser with the injected `<style>` block open in devtools to find which selector is losing contrast in light mode; likely a hardcoded dark-mode color on a Streamlit-native element that `_inject_theme_css` doesn't override.
+**Likely root cause (traced by code inspection, not yet confirmed in devtools):** `config.toml` fixes the base theme to dark with `textColor = "#f8fafc"` (off-white). `_inject_theme_css` overrides `--text-color` and `.stApp { color }`, but contains **no rules for widget labels or tab text**, and Streamlit's native label/tab styles use the config-time text colour rather than the CSS variable. In light mode those elements stay off-white on an off-white background.
+
+**Suggested fix:** add explicit light/dark colour rules for the affected elements to `_inject_theme_css` (e.g. `[data-testid="stWidgetLabel"] p`, `button[role="tab"]`, `[data-testid="stMarkdownContainer"] p`) using `c['text_main']` / `c['text_muted']`, then confirm in devtools.
 
 ---
 

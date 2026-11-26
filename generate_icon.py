@@ -7,7 +7,7 @@ import os
 
 from PIL import Image, ImageDraw
 
-from regex_core import ACCENT_TEAL, BG_APP
+from regex_core import THEMES
 
 PROJECT_DIR = os.path.dirname(__file__)
 SIZE = 1024
@@ -20,8 +20,8 @@ def _hex_to_rgba(hex_color: str, alpha: int = 255) -> tuple[int, int, int, int]:
 
 
 def build_icon() -> Image.Image:
-    teal = _hex_to_rgba(ACCENT_TEAL)
-    navy = _hex_to_rgba(BG_APP)
+    teal = _hex_to_rgba(THEMES["dark"]["accent_teal"])
+    navy = _hex_to_rgba(THEMES["dark"]["bg_app"])
 
     img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)

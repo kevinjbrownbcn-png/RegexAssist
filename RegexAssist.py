@@ -556,7 +556,11 @@ class RegexApp:
             self._set_status("Enter a sample segment first.", "warning")
             return
         mode = self.generic_segment_mode_var.get()
-        rule = build_mode_rules(segment, mode)[0]
+        if mode == "generic match" and is_icu_plural_message(segment):
+            # Same ICU pre-check the CAT tab does; otherwise this falls into the tag-shaped rules.
+            rule = build_icu_plural_rules()[0]
+        else:
+            rule = build_mode_rules(segment, mode)[0]
         self.generic_pattern_var.set(rule.pattern)
         self.generic_purpose_var.set(rule.purpose)
         self.generic_loaded_saved_rule = None
@@ -826,7 +830,7 @@ class RegexApp:
             return
         idx = selection[0]
         selected_rule = self.rules[idx]
-        if any(rule.pattern == selected_rule.pattern for rule in self.saved_custom_rules):
+        if any(rule.pattern == selected_rule.pattern and rule.module == MODULE_CAT for rule in self.saved_custom_rules):
             self._set_status("Custom regex already saved.", "warning")
             return
 

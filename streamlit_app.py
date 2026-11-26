@@ -100,6 +100,20 @@ def _inject_theme_css(theme: str) -> None:
             color: #f8fafc !important;
             border-color: {c['accent_teal']} !important;
         }}
+        [data-testid="stWidgetLabel"] p,
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stCaptionContainer"] {{
+            color: {c['text_main']};
+        }}
+        [data-testid="stCaptionContainer"] {{
+            color: {c['text_muted']};
+        }}
+        button[role="tab"] {{
+            color: {c['text_muted']} !important;
+        }}
+        button[role="tab"][aria-selected="true"] {{
+            color: {c['accent_teal']} !important;
+        }}
         a {{
             color: {c['accent_teal']};
         }}
@@ -254,7 +268,7 @@ with cat_tab:
                 )
 
             if st.button("Save as custom"):
-                if any(r.pattern == selected_rule.pattern for r in st.session_state.saved_custom_rules):
+                if any(r.pattern == selected_rule.pattern and r.module == MODULE_CAT for r in st.session_state.saved_custom_rules):
                     st.warning("Custom regex already saved.")
                 else:
                     custom_rule = SavedRegex(
@@ -370,7 +384,10 @@ with generic_tab:
         )
         if st.button("Generate from Segment", use_container_width=True):
             if segment.strip():
-                rule = build_mode_rules(segment.strip(), segment_mode)[0]
+                if segment_mode == "generic match" and is_icu_plural_message(segment.strip()):
+                    rule = build_icu_plural_rules()[0]
+                else:
+                    rule = build_mode_rules(segment.strip(), segment_mode)[0]
                 st.session_state.generic_pattern = rule.pattern
                 st.session_state.generic_purpose = rule.purpose
                 st.session_state.generic_loaded_saved_name = None
