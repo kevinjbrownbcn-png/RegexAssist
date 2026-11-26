@@ -1,13 +1,25 @@
 """Build a standalone CAT Regex Protector.exe with PyInstaller.
 
 Usage:
-    python build_exe.py
+    python build_exe.py [regular|onefile|onedir|debug] [--skip-checks] [--open]
 
-Output goes to dist/CAT Regex Protector.exe. custom_regex_rules.json (saved
+Modes:
+    regular  windowed one-file exe (default; same as onefile)
+    onefile  windowed single exe       -> dist/CAT Regex Protector.exe
+    onedir   windowed folder build     -> dist/CAT Regex Protector/ (faster startup)
+    debug    one-dir build WITH a console window and verbose PyInstaller/
+             runtime logging, for diagnosing crashes -> dist/CAT Regex Protector (debug)/
+
+Flags:
+    --skip-checks  don't check for / auto-install PyInstaller
+    --open         open the output folder in Explorer when done
+
+custom_regex_rules.json (saved
 custom rules) is written next to the exe at runtime; README.md and
 Plural_form_regex.txt are bundled read-only inside the exe.
 """
-import shutil
+import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -28,8 +40,13 @@ def ensure_pyinstaller() -> None:
         subprocess.run([sys.executable, "-m", "pip", "install", "pyinstaller"], check=True)
 
 
-def build() -> None:
-    ensure_pyinstaller()
+def build(mode: str = "regular", skip_checks: bool = False, open_output: bool = False) -> None:
+    if not skip_checks:
+        ensure_pyinstaller()
+
+    debug = mode == "debug"
+    onedir = mode in ("onedir", "debug")
+    name = f"{APP_NAME} (debug)" if debug else APP_NAME
 
     args = [
         sys.executable,
@@ -37,9 +54,9 @@ def build() -> None:
         "PyInstaller",
         str(ENTRY_POINT),
         "--name",
-        APP_NAME,
-        "--onefile",
-        "--windowed",
+        name,
+        "--onedir" if onedir else "--onefile",
+        "--console" if debug else "--windowed",
         "--noconfirm",
         "--clean",
         "--distpath",
@@ -60,15 +77,25 @@ def build() -> None:
     if ICON_PATH.exists():
         args += ["--icon", str(ICON_PATH)]
 
+    if debug:
+        args += ["--debug", "all", "--log-level", "DEBUG"]
+
     subprocess.run(args, check=True, cwd=PROJECT_DIR)
 
-    spec_file = PROJECT_DIR / f"{APP_NAME}.spec"
+    spec_file = PROJECT_DIR / f"{name}.spec"
     if spec_file.exists():
         spec_file.unlink()
 
-    exe_path = PROJECT_DIR / "dist" / f"{APP_NAME}.exe"
-    print(f"\nBuild complete: {exe_path}")
+    out = PROJECT_DIR / "dist" / (name if onedir else f"{name}.exe")
+    print(f"\nBuild complete: {out}")
+    if open_output:
+        os.startfile(PROJECT_DIR / "dist")  # type: ignore[attr-defined]
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description="Build CAT Regex Protector with PyInstaller.")
+    parser.add_argument("mode", nargs="?", default="regular", choices=["regular", "onefile", "onedir", "debug"])
+    parser.add_argument("--skip-checks", action="store_true")
+    parser.add_argument("--open", action="store_true", dest="open_output")
+    cli = parser.parse_args()
+    build(cli.mode, cli.skip_checks, cli.open_output)

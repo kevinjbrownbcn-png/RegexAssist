@@ -1,6 +1,6 @@
 # CAT Regex Protector — Known Issues
 
-Consolidated from documentation work on this project (the `docs/User_Manual.md` and `docs/Code_Documentation.md` passes). Items 1, 2, 3 and 5 are now fixed (marked below); the rest remain — a record to work from, ranked roughly by real-world impact. Items 1–3 and 5–7 were re-checked against the current code (line refs: `RegexAssist.py:829`, `streamlit_app.py:257`, `generate_icon.py:10`). Item 4 is deferred for now.
+Consolidated from documentation work on this project (the `docs/User_Manual.md` and `docs/Code_Documentation.md` passes). Items 1, 2, 3, 4 and 5 are now fixed (marked below); the rest remain — a record to work from, ranked roughly by real-world impact. Items 1–3 and 5–7 were re-checked against the current code (line refs: `RegexAssist.py:829`, `streamlit_app.py:257`, `generate_icon.py:10`). 
 
 ---
 
@@ -49,12 +49,12 @@ Almost certainly leftover from before `regex_core.py` was refactored into the `T
 
 ## Gaps against Kevin's global build conventions
 
-### 4. `build_exe.py` only produces a one-file build
+### 4. `build_exe.py` only produces a one-file build — ✅ FIXED
 **Where:** `build_exe.py`.
 
 Only ever invokes PyInstaller with `--onefile --windowed` — no branching for a one-dir build or a debug/console-enabled variant, which Kevin's global `CLAUDE.md` convention calls for. No comment explains this as a deliberate choice; reads as simply not built yet. There's no structural blocker — a `--onedir`/debug variant could be added as another `subprocess.run` branch keyed off a CLI arg, following the same pattern already used for icon bundling.
 
-**Suggested fix:** extend `build_exe.py` with mode selection (regular / one-file / one-dir / debug), matching the convention already applied elsewhere.
+**Resolution:** `build_exe.py` now takes `regular|onefile|onedir|debug` plus `--skip-checks` and `--open` (debug = one-dir build with a console and verbose logging). A `build_manifest.json` and `tools/build_gui.py` (the generic build launcher) were added per the global convention. Debug is a CLI mode, not triggered from an in-app dev-tools option.
 
 ### 5. Light theme has contrast/visibility bugs (web app, found during a live UI walkthrough) — ✅ FIXED
 **Where:** `streamlit_app.py`'s theme CSS injection (`_inject_theme_css`) combined with `.streamlit/config.toml`.

@@ -1,0 +1,19 @@
+{
+  "name": "CAT Regex Protector",
+  "glyph": "🛡️",
+  "subtitle": "Pick a build mode and run it in a console",
+  "footer": "© {year} CAT Regex Protector | Build Launcher",
+  "script": "build_exe.py",
+  "icon": "icon.ico",
+  "readme": "README.md",
+  "note": "Output goes to dist/. Needs Python on PATH.",
+  "modes": [
+    {"label": "Portable", "desc": "Single windowed .exe that runs without installing", "args": ["onefile"]},
+    {"label": "Folder", "desc": "Unpacked windowed folder, faster startup and quickest to test", "args": ["onedir"]},
+    {"label": "Debug", "desc": "Unpacked folder with a console window and verbose logging", "args": ["debug"]}
+  ],
+  "options": [
+    {"id": "checks", "label": "Run checks first (PyInstaller present)", "default": true, "args_off": ["--skip-checks"]},
+    {"id": "open", "label": "Open the output folder when it's done", "default": true, "args_on": ["--open"]}
+  ]
+}
