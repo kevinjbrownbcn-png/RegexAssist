@@ -11,6 +11,7 @@ import webbrowser
 import ttkbootstrap  # noqa: F401 — side effect: patches tkinter.ttk widgets to accept bootstyle=
 from ttkbootstrap.style import Style, ThemeDefinition
 
+from scan_tab import ScanTab
 from regex_core import (
     DEFAULT_THEME,
     FONT_FAMILY_TK,
@@ -150,6 +151,9 @@ class RegexApp:
         generic_tab = ttk.Frame(self.notebook)
         self.notebook.add(generic_tab, text="Generic Regex")
 
+        scan_tab = ttk.Frame(self.notebook)
+        self.notebook.add(scan_tab, text="File Scan")
+
         container = cat_tab
 
         instructions = (
@@ -285,6 +289,7 @@ class RegexApp:
         self.generic_loaded_saved_rule: SavedRegex | None = None
 
         self._build_generic_tab(generic_tab)
+        self.scan_tab = ScanTab(scan_tab, self, CUSTOM_RULES_PATH, save_custom_rules)
 
         self.try_load_default_icu_rules()
         self._write_welcome()
@@ -382,6 +387,7 @@ class RegexApp:
             highlightbackground=c["border"],
             highlightcolor=c["accent_teal"],
         )
+        self.scan_tab.apply_theme(c)
         self.generic_sample_text.tag_configure("match", background=c["accent_teal"], foreground="#f8fafc")
 
         self.theme_var.set(theme_name.capitalize())

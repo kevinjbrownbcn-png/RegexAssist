@@ -122,6 +122,15 @@ Name it under **Save current pattern as**, then click **Save to Library**.
 
 ---
 
+## File Scan tab (desktop only)
+
+1. Click **Open File and Scan** and choose a TXT, JSON, XLIFF, PO, .properties or CSV file.
+2. Each row shows a placeholder type, how often it occurs and its regex pattern. Select a row to see examples and locations.
+3. Tick **Include brackets, parentheses and quotes** to also report those (off by default because ordinary prose matches them).
+4. Use **Copy Pattern**, **Save to CAT Library**, or **Export TXT** for a report listing every type with its pattern.
+
+Only source text is scanned. Rows marked "unrecognised" look like placeholders but follow no standard format; rows marked "custom" come from your saved CAT rules (and from the cheat sheet if you tick **Include cheat-sheet hits**) and may overlap other rows. Test patterns in your CAT tool before relying on them.
+
 ## 5. Custom regex library
 
 Both tabs share one library file (`custom_regex_rules.json`), but each tab only shows the rules it saved — internally tagged `cat` or `generic`. The CAT Tools library and the Generic Regex library are separate views onto the same file.

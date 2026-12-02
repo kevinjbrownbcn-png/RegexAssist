@@ -5,6 +5,12 @@ Small GUI tool for generating regex rules for CAT-tool protection workflows, plu
 - **CAT Tools** — generate narrow regex rules that protect small non-translatable tokens (`<b>`, `{0}`, `%s`, ICU plurals) inside a CAT tool.
 - **Generic Regex** — build or test a regex for matching whole sections of general text (log lines, documents, code) outside CAT-tool workflows. Pick a preset (email, URL, IP, date, whole line, paragraph, quoted/HTML block, etc.), or generate one from a small typed segment using the same shape-detection logic as the CAT tab. Paste sample text to see matches highlighted live.
 
+## File Scan (desktop only)
+
+The desktop app has a third tab, **File Scan**: open a TXT, JSON, XLIFF, PO, `.properties` or CSV file and it lists the placeholder types found, with counts and regex patterns. Only source text is scanned (XLIFF `source`, PO `msgid`, a CSV `source` column if there is one). Brackets, parentheses and quotes are opt-in. Hits from your saved CAT rules (unless flagged) are listed separately; cheat-sheet hits are opt-in and off by default. Results can be copied, saved to the CAT library, or exported as TXT. DOCX and XLSX are not supported yet.
+
+Tests: `python -m unittest discover tests`
+
 ## Run (desktop)
 
 ```bash
