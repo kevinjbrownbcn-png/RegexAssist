@@ -112,7 +112,10 @@ class ScanTab:
             label = finding.type_name
             if finding.category != "Placeholders":
                 label = f"{label} ({'unrecognised' if 'unrecognised' in finding.category else 'custom'})"
-            self.tree.insert("", "end", iid=str(index), values=(label, finding.count, "   ".join(finding.patterns)))
+            # Several patterns are unreadable on one row; the details panel numbers them.
+            count = len(finding.patterns)
+            pattern = finding.patterns[0] if count == 1 else f"{count} patterns, in order"
+            self.tree.insert("", "end", iid=str(index), values=(label, finding.count, pattern))
         if self.result.findings:
             self.tree.selection_set("0")
         if self.result.warnings:
